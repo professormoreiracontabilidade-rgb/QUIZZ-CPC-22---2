@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZ CPC 22 – 2</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --primary:#0f2f5f; --green:#17a34a; --red:#d62828;
+    --text:#1b2430; --muted:#667085; --line:#d9e2ef;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#eaf1fb 0%,var(--bg) 100%);color:var(--text)}
+  .wrap{width:min(760px,94vw);margin:0 auto;padding:18px 0 40px}
+  .hero{background:var(--primary);color:#fff;border-radius:22px;padding:24px 20px;box-shadow:0 10px 28px rgba(15,47,95,.18);margin-bottom:18px}
+  .hero h1{margin:0 0 8px;font-size:clamp(26px,7vw,40px);line-height:1.05}
+  .hero .sub{font-size:16px;opacity:.95;line-height:1.4}
+  .brand{display:inline-block;margin-top:12px;background:#fff;color:var(--primary);padding:8px 12px;border-radius:999px;font-weight:700}
+  .progressBox,.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(0,0,0,.06);margin-bottom:16px}
+  .progressLine{height:12px;border-radius:999px;background:#e8edf5;overflow:hidden;margin-top:8px}
+  .progressBar{height:100%;width:0;background:var(--primary);transition:.3s}
+  .qnum{color:var(--primary);font-weight:800;font-size:14px;margin-bottom:8px;text-transform:uppercase}
+  .question{font-size:clamp(20px,5vw,28px);line-height:1.35;font-weight:800;margin-bottom:18px}
+  .option{width:100%;text-align:left;border:2px solid var(--line);background:#fff;padding:15px 14px;border-radius:15px;margin:9px 0;font-size:17px;line-height:1.35;cursor:pointer}
+  .option.correct{border-color:var(--green);background:#edf9f1;color:#0c6c31;font-weight:700}
+  .option.wrong{border-color:var(--red);background:#fff0f0;color:#9f1c1c;font-weight:700}
+  .feedback{display:none;margin-top:18px;border-radius:18px;padding:16px;line-height:1.55;font-size:16px}
+  .feedback.show{display:block}.feedback.correct{background:#edf9f1;border:2px solid var(--green)}.feedback.wrong{background:#fff0f0;border:2px solid var(--red)}
+  .light{width:22px;height:22px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:8px;box-shadow:0 0 0 5px rgba(0,0,0,.04)}
+  .green{background:var(--green);box-shadow:0 0 16px rgba(23,163,74,.65)} .red{background:var(--red);box-shadow:0 0 16px rgba(214,40,40,.65)}
+  .fbTitle{font-weight:900;font-size:19px;margin-bottom:8px}
+  .nav{display:flex;gap:10px;margin-top:18px}.btn{flex:1;border:0;border-radius:14px;padding:14px 12px;font-size:16px;font-weight:800;cursor:pointer}
+  .btnPrimary{background:var(--primary);color:#fff}.btnSecondary{background:#e9eef6;color:var(--primary)}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .score{font-weight:800;color:var(--primary)}.final{display:none;text-align:center}.final.show{display:block}.bigScore{font-size:56px;font-weight:900;color:var(--primary);margin:8px 0}
+  .source{margin-top:16px;padding:12px 14px;background:#f7f9fc;border-left:4px solid var(--primary);border-radius:8px;font-size:14px;color:#475467}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>QUIZ CPC 22 – 2</h1>
+    <div class="sub">Informações por Segmento • 10 questões • nível CFC/FGV</div>
+    <div class="brand">Curso de Contabilidade Professor Moreira</div>
+  </section>
+  <div class="progressBox">
+    <div><span id="status">Questão 1 de 10</span> • <span class="score">Acertos: <span id="score">0</span></span></div>
+    <div class="progressLine"><div id="progress" class="progressBar"></div></div>
+  </div>
+  <section id="quizCard" class="card">
+    <div id="qnum" class="qnum"></div>
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="nav">
+      <button id="prevBtn" class="btn btnSecondary">← Anterior</button>
+      <button id="nextBtn" class="btn btnPrimary">Próxima →</button>
+    </div>
+  </section>
+  <section id="final" class="card final">
+    <h2>Resultado Final</h2>
+    <div class="bigScore"><span id="finalScore">0</span>/10</div>
+    <p id="finalText"></p>
+    <button class="btn btnPrimary" onclick="restart()">Refazer Quiz</button>
+    <div class="source">Baseado no CPC 22 – Informações por Segmento, com foco nos pontos cobrados em provas da FGV/CFC.</div>
+  </section>
+</div>
+<script>
+const questions = [{"q": "Uma unidade possui receitas de R$ 900 mil. A receita combinada de todos os segmentos é R$ 8 milhões. Quanto representa a unidade e qual a conclusão pelo critério da receita?", "opts": ["11,25% e é divulgável.", "9% e não é divulgável.", "10% e é divulgável.", "11,25% e não é divulgável."], "ans": 0, "exp": "R$ 900.000 ÷ R$ 8.000.000 = 11,25%. Como o CPC 22 considera divulgável o segmento cuja receita seja igual ou superior a 10% da receita combinada dos segmentos operacionais, a unidade atende ao critério da receita."}, {"q": "Um segmento apresenta prejuízo de R$ 700 mil. Os lucros combinados são R$ 5 milhões e os prejuízos combinados, em valor absoluto, são R$ 4 milhões. O segmento atende ao critério do resultado?", "opts": ["Sim, pois o limite é R$ 400 mil.", "Sim, pois o limite é R$ 500 mil.", "Não, pois o prejuízo não pode ser usado no teste.", "Não, pois o limite é R$ 700 mil."], "ans": 1, "exp": "O maior valor absoluto entre lucros combinados e prejuízos combinados é R$ 5 milhões. O limite é 10% = R$ 500 mil. O prejuízo do segmento é analisado em valor absoluto: R$ 700 mil. Como supera R$ 500 mil, o critério é atendido."}, {"q": "Para o CPC 22, a existência de informação financeira individualizada para o componente da entidade é:", "opts": ["Irrelevante.", "Uma das características de segmento operacional.", "Exigida apenas para segmentos com lucro.", "Exigida somente após o segmento se tornar divulgável."], "ans": 1, "exp": "O item 5 do CPC 22 exige, entre as características de segmento operacional, que haja informação financeira individualizada disponível para o componente."}, {"q": "Uma sede corporativa que não obtém receitas relevantes e não é acompanhada como unidade operacional específica:", "opts": ["É sempre segmento operacional.", "Pode não constituir segmento operacional.", "É segmento apenas se tiver ativos.", "É obrigatoriamente incluída em 'outros segmentos'."], "ans": 1, "exp": "O CPC 22 afirma que nem todas as partes da entidade constituem necessariamente segmento operacional. Sede corporativa e alguns departamentos funcionais podem não atender às características do item 5."}, {"q": "Dois segmentos têm produtos, clientes e processos semelhantes, mas margens brutas médias muito diferentes no longo prazo. A agregação é automaticamente adequada?", "opts": ["Sim, porque três critérios já bastam.", "Não necessariamente, pois características econômicas semelhantes também são exigidas.", "Sim, se ambos tiverem receita superior a 10%.", "Sim, desde que atuem no mesmo país."], "ans": 1, "exp": "A agregação exige compatibilidade com o princípio básico, características econômicas semelhantes e semelhança quanto aos aspectos listados no item 12. Margens muito diferentes podem indicar ausência de características econômicas semelhantes."}, {"q": "A receita de um segmento inclui, para o teste de 10%:", "opts": ["Somente vendas a clientes externos.", "Somente transferências intersegmentos.", "Vendas externas e vendas ou transferências intersegmentos.", "Apenas receitas financeiras."], "ans": 2, "exp": "O item 13(a) é expresso: a receita reconhecida inclui tanto as vendas para clientes externos quanto as vendas ou transferências intersegmentos."}, {"q": "Um segmento não alcança nenhum parâmetro quantitativo de 10%. Ainda assim, ele pode ser apresentado separadamente?", "opts": ["Nunca.", "Sim, se a administração entender que a informação é útil aos usuários.", "Somente se tiver prejuízo.", "Somente se representar 75% das receitas externas."], "ans": 1, "exp": "O próprio item 13 admite que segmentos abaixo dos parâmetros mínimos possam ser considerados divulgáveis e apresentados separadamente se a administração entender que a informação é útil aos usuários."}, {"q": "Se um segmento foi divulgável no período anterior e deixou de atingir os parâmetros quantitativos no período atual, o CPC 22 estabelece que:", "opts": ["Deve ser excluído obrigatoriamente.", "Pode continuar sendo divulgado se a administração julgar que permanece significativo.", "Deve ser agregado a qualquer outro segmento.", "Deve ser transferido para passivo."], "ans": 1, "exp": "O item 17 permite que um segmento considerado divulgável no período anterior continue sendo apresentado separadamente se a administração entender que ele permanece significativo."}, {"q": "Se um novo segmento passa a ser divulgável no período corrente, as informações anteriores, em regra:", "opts": ["Nunca são reapresentadas.", "Devem ser reapresentadas para fins comparativos, salvo indisponibilidade ou custo excessivo.", "Só são reapresentadas se houver prejuízo.", "São eliminadas."], "ans": 1, "exp": "O item 18 prevê reapresentação das informações anteriores para refletir o novo segmento divulgável, salvo quando as informações necessárias não estiverem disponíveis e o custo de sua elaboração for excessivo."}, {"q": "Se o número de segmentos divulgáveis superar 10, a entidade deve:", "opts": ["Reduzir obrigatoriamente para 10.", "Ignorar os excedentes.", "Ponderar se um limite prático foi atingido, pois a informação pode ficar excessivamente detalhada.", "Transformar todos em um único segmento."], "ans": 2, "exp": "O item 19 não fixa limite máximo rígido, mas determina que, se houver mais de 10 segmentos divulgáveis, a entidade avalie se o limite prático já foi atingido."}];
+let current=0, score=0;
+const answered = Array(questions.length).fill(null);
+const qnum=document.getElementById("qnum"), question=document.getElementById("question"), options=document.getElementById("options"),
+feedback=document.getElementById("feedback"), status=document.getElementById("status"), scoreEl=document.getElementById("score"),
+progress=document.getElementById("progress"), prevBtn=document.getElementById("prevBtn"), nextBtn=document.getElementById("nextBtn"),
+quizCard=document.getElementById("quizCard"), final=document.getElementById("final");
+
+function render(){
+  const item=questions[current];
+  qnum.textContent=`Questão ${current+1} de ${questions.length}`;
+  question.textContent=item.q;
+  status.textContent=`Questão ${current+1} de ${questions.length}`;
+  progress.style.width=`${((current+1)/questions.length)*100}%`;
+  options.innerHTML=""; feedback.className="feedback"; feedback.innerHTML="";
+  item.opts.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.className="option"; b.innerHTML=`<strong>${String.fromCharCode(65+i)})</strong> ${opt}`;
+    b.onclick=()=>answer(i);
+    if(answered[current]!==null){
+      if(i===item.ans) b.classList.add("correct");
+      if(i===answered[current] && answered[current]!==item.ans) b.classList.add("wrong");
+      b.disabled=true;
+    }
+    options.appendChild(b);
+  });
+  if(answered[current]!==null) showFeedback(answered[current]===item.ans);
+  prevBtn.disabled=current===0;
+  nextBtn.textContent=current===questions.length-1 ? "Ver Resultado" : "Próxima →";
+}
+function answer(i){
+  if(answered[current]!==null) return;
+  answered[current]=i;
+  if(i===questions[current].ans) score++;
+  scoreEl.textContent=score; render();
+}
+function showFeedback(correct){
+  feedback.classList.add("show",correct?"correct":"wrong");
+  feedback.innerHTML=`<div class="fbTitle"><span class="light ${correct?"green":"red"}"></span>${correct?"Resposta correta!":"Resposta incorreta."}</div><div>${questions[current].exp}</div>`;
+}
+prevBtn.onclick=()=>{if(current>0){current--;render();}};
+nextBtn.onclick=()=>{if(current<questions.length-1){current++;render();}else finish();};
+function finish(){
+  quizCard.style.display="none"; final.classList.add("show"); document.getElementById("finalScore").textContent=score;
+  let msg=score>=9?"Excelente desempenho.":score>=7?"Muito bom. Revise os detalhes em que errou.":score>=5?"Bom começo. Refaça o quiz para consolidar.":"Revise o CPC 22 e tente novamente.";
+  document.getElementById("finalText").textContent=msg; window.scrollTo({top:0,behavior:"smooth"});
+}
+function restart(){current=0;score=0;for(let i=0;i<answered.length;i++)answered[i]=null;scoreEl.textContent=0;final.classList.remove("show");quizCard.style.display="block";render();}
+render();
+</script>
+</body>
+</html>
